@@ -1,6 +1,6 @@
 # Sphinx Oasis: world design (v0.1 graybox)
 
-Replaces the storybook park as the What Am I? lobby. Open air, no roofs or walls.
+Replaces the storybook park as the What Am I? lobby. Open air, no roofs or walls. Art style: blocks.
 
 ## Fantasy
 "Answer the Sphinx." A giant sphinx sits at the north end of a desert oasis and watches every table.
@@ -26,7 +26,7 @@ a `BillboardGui.Status` label, and `Seat` children that each hold a `ProximityPr
 `Oasis.luau` builds exactly that shape.
 
 ## Phone budget
-- Primitive parts only, under 600 parts. Shadows on big shapes only (sphinx, columns, terraces).
+- Blocky toy-brick style: cubes only, studded tops, bright flat colours. Under 600 parts; shadows on big shapes only.
 - Bright sand, dark seats: readable at low quality.
 
 ## Next passes
