@@ -2,7 +2,7 @@
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local RunService = game:GetService("RunService")
 
-local NAMES = { "ClaimDaily", "BuyEffect", "EquipEffect", "BuyPet", "EquipPet", "FinishTutorial" }
+local NAMES = { "ClaimDaily", "BuyEffect", "EquipEffect", "BuyPet", "EquipPet", "FinishTutorial", "Book" }
 
 local folder
 if RunService:IsServer() then

@@ -1,0 +1,308 @@
+{
+  "Bank.luau": {
+    "mtime": 1797163840.9400735,
+    "seen": 1797164004.196499,
+    "ast_hash": "98414152a3d8a7c177453711e8f4fd9d",
+    "semantic_hash": "98414152a3d8a7c177453711e8f4fd9d"
+  },
+  "Match.server.luau": {
+    "mtime": 1797163779.144581,
+    "seen": 1797164004.1965053,
+    "ast_hash": "8d679a259e7b32cc3fc4f6ba0e8595b8",
+    "semantic_hash": "8d679a259e7b32cc3fc4f6ba0e8595b8"
+  },
+  "Panel.client.luau": {
+    "mtime": 1797163812.5068903,
+    "seen": 1797164004.1965067,
+    "ast_hash": "ddb4de364dddee7291849aa4b81ba1e5",
+    "semantic_hash": "ddb4de364dddee7291849aa4b81ba1e5"
+  },
+  "Park.luau": {
+    "mtime": 1797079068.0117054,
+    "seen": 1797164004.1965075,
+    "ast_hash": "1f00a36647e54bcdccd1476b231ebee1",
+    "semantic_hash": "1f00a36647e54bcdccd1476b231ebee1"
+  },
+  "Animals.luau": {
+    "mtime": 1797079342.3885481,
+    "seen": 1797164004.196495,
+    "ast_hash": "cf55c3e7eb409ddbd9ae0cf6c31fc1c6",
+    "semantic_hash": "cf55c3e7eb409ddbd9ae0cf6c31fc1c6"
+  },
+  "Finish.luau": {
+    "mtime": 1797079353.76917,
+    "seen": 1797164004.196503,
+    "ast_hash": "a19a81163e57e2048cdf9f5bdbd6e53f",
+    "semantic_hash": "a19a81163e57e2048cdf9f5bdbd6e53f"
+  },
+  "Landscape.luau": {
+    "mtime": 1797079343.7586367,
+    "seen": 1797164004.1965044,
+    "ast_hash": "55527d3d5c559ac44cd35f2b2d8014c6",
+    "semantic_hash": "55527d3d5c559ac44cd35f2b2d8014c6"
+  },
+  "Story.luau": {
+    "mtime": 1797079343.0733173,
+    "seen": 1797164004.1965084,
+    "ast_hash": "4d2bb3b5339f8dbc7dc010860348864f",
+    "semantic_hash": "4d2bb3b5339f8dbc7dc010860348864f"
+  },
+  "Expand.luau": {
+    "mtime": 1797081268.155105,
+    "seen": 1797164004.1965017,
+    "ast_hash": "e76c97c15c0407f18790f6181e7d8902",
+    "semantic_hash": "e76c97c15c0407f18790f6181e7d8902"
+  },
+  "StoryMotion.client.luau": {
+    "mtime": 1797081268.1531055,
+    "seen": 1797164004.1965094,
+    "ast_hash": "b2ab0aff082b9b8271e56e89facf727b",
+    "semantic_hash": "b2ab0aff082b9b8271e56e89facf727b"
+  },
+  "src/client/EffectArt.luau": {
+    "mtime": 1797085985.9407327,
+    "seen": 1797164004.1965125,
+    "ast_hash": "ed4d1806c6693d580130d44ac8664715",
+    "semantic_hash": "ed4d1806c6693d580130d44ac8664715"
+  },
+  "src/client/EffectBadges.client.luau": {
+    "mtime": 1797085985.9417334,
+    "seen": 1797164004.1965132,
+    "ast_hash": "c237bcca8528e5db4462f04491f96b5e",
+    "semantic_hash": "c237bcca8528e5db4462f04491f96b5e"
+  },
+  "src/client/HudBar.luau": {
+    "mtime": 1797085985.9387345,
+    "seen": 1797164004.1965144,
+    "ast_hash": "5191215694aef271dca0f750c3b483ee",
+    "semantic_hash": "5191215694aef271dca0f750c3b483ee"
+  },
+  "src/client/Lobby.client.luau": {
+    "mtime": 1797086560.960699,
+    "seen": 1797164004.196515,
+    "ast_hash": "c9198ab003848fa86421e8827406c60b",
+    "semantic_hash": "c9198ab003848fa86421e8827406c60b"
+  },
+  "src/client/Pets.client.luau": {
+    "mtime": 1797086587.656408,
+    "seen": 1797164004.196516,
+    "ast_hash": "cef222956d2ac8c1c8848ea27d2f3244",
+    "semantic_hash": "cef222956d2ac8c1c8848ea27d2f3244"
+  },
+  "src/client/Rewards.client.luau": {
+    "mtime": 1797085985.943735,
+    "seen": 1797164004.1965172,
+    "ast_hash": "5531b7f8b28a7c1cec1625138dada45b",
+    "semantic_hash": "5531b7f8b28a7c1cec1625138dada45b"
+  },
+  "src/client/ShopUI.client.luau": {
+    "mtime": 1797085985.9447334,
+    "seen": 1797164004.196518,
+    "ast_hash": "0c5883c715b1996509b9524380d5d3ad",
+    "semantic_hash": "0c5883c715b1996509b9524380d5d3ad"
+  },
+  "src/server/Analytics.luau": {
+    "mtime": 1797085985.9347053,
+    "seen": 1797164004.1965187,
+    "ast_hash": "348f6a33081bf319e456e1f6e5ac18d0",
+    "semantic_hash": "348f6a33081bf319e456e1f6e5ac18d0"
+  },
+  "src/server/Pets.server.luau": {
+    "mtime": 1797085985.93673,
+    "seen": 1797164004.1965206,
+    "ast_hash": "f7d54e8d2fd0482394f2153a3fa7bec7",
+    "semantic_hash": "f7d54e8d2fd0482394f2153a3fa7bec7"
+  },
+  "src/server/PlayerData.luau": {
+    "mtime": 1797163766.7487082,
+    "seen": 1797164004.1965213,
+    "ast_hash": "22ea406154c631f49b41994147e58b10",
+    "semantic_hash": "22ea406154c631f49b41994147e58b10"
+  },
+  "src/server/Shop.server.luau": {
+    "mtime": 1797085985.9377341,
+    "seen": 1797164004.196522,
+    "ast_hash": "94a3a9394d9b99bc5fce55967a7d2f37",
+    "semantic_hash": "94a3a9394d9b99bc5fce55967a7d2f37"
+  },
+  "src/shared/Daily.luau": {
+    "mtime": 1797085985.9462388,
+    "seen": 1797164004.196523,
+    "ast_hash": "678bc6599cf9b91cb5a381cd1ffe7b83",
+    "semantic_hash": "678bc6599cf9b91cb5a381cd1ffe7b83"
+  },
+  "src/shared/Effects.luau": {
+    "mtime": 1797085985.9467585,
+    "seen": 1797164004.1965241,
+    "ast_hash": "8faa77cc6bce466b2f97113277d5e923",
+    "semantic_hash": "8faa77cc6bce466b2f97113277d5e923"
+  },
+  "src/shared/PetData.luau": {
+    "mtime": 1797085985.9485526,
+    "seen": 1797164004.196525,
+    "ast_hash": "e16524fd5a2d0730653610569ad7e880",
+    "semantic_hash": "e16524fd5a2d0730653610569ad7e880"
+  },
+  "src/shared/Pets.luau": {
+    "mtime": 1797085985.947548,
+    "seen": 1797164004.1965258,
+    "ast_hash": "79fabc30411b2f045d16bee16c49f0ab",
+    "semantic_hash": "79fabc30411b2f045d16bee16c49f0ab"
+  },
+  "src/shared/Remotes.luau": {
+    "mtime": 1797163766.8701923,
+    "seen": 1797164004.1965265,
+    "ast_hash": "213a268caa4261345ee7818ef0bf8d13",
+    "semantic_hash": "213a268caa4261345ee7818ef0bf8d13"
+  },
+  "src/shared/Shop.luau": {
+    "mtime": 1797086587.648865,
+    "seen": 1797164004.1965277,
+    "ast_hash": "bb4383c35167a61739fedb542a4f9e94",
+    "semantic_hash": "bb4383c35167a61739fedb542a4f9e94"
+  },
+  "tests/DailyTest.luau": {
+    "mtime": 1797085985.9560578,
+    "seen": 1797164004.1965292,
+    "ast_hash": "d64ad372fe3331891f14c84f48be8496",
+    "semantic_hash": "d64ad372fe3331891f14c84f48be8496"
+  },
+  "NOTES.md": {
+    "mtime": 1797163840.8356595,
+    "seen": 1797164004.196543,
+    "ast_hash": "67f5802d20394d942defaa14a72b31c0",
+    "semantic_hash": "67f5802d20394d942defaa14a72b31c0"
+  },
+  "default.project.json": {
+    "mtime": 1797163832.3850257,
+    "seen": 1797164004.1965106,
+    "ast_hash": "f54330146ea1fcfa7ebf63a917ad94cc",
+    "semantic_hash": "f54330146ea1fcfa7ebf63a917ad94cc"
+  },
+  "src/client/Book.client.luau": {
+    "mtime": 1797163812.4026594,
+    "seen": 1797164004.1965115,
+    "ast_hash": "0f6e377db14530302fd304cb4fdc2753",
+    "semantic_hash": "0f6e377db14530302fd304cb4fdc2753"
+  },
+  "src/server/Book.luau": {
+    "mtime": 1797163733.4899914,
+    "seen": 1797164004.1965194,
+    "ast_hash": "b1ee2d2e39086fa85c2609591b75fef5",
+    "semantic_hash": "b1ee2d2e39086fa85c2609591b75fef5"
+  },
+  "tests/BookTest.luau": {
+    "mtime": 1797163832.3164904,
+    "seen": 1797164004.1965282,
+    "ast_hash": "83b23161e632b3d615bca7abe5bcebc9",
+    "semantic_hash": "83b23161e632b3d615bca7abe5bcebc9"
+  },
+  "v1/default.project.json": {
+    "mtime": 1797092943.2186396,
+    "seen": 1797164004.1965299,
+    "ast_hash": "7afa0d902bfbfe80d1b04dc2e011e53b",
+    "semantic_hash": "7afa0d902bfbfe80d1b04dc2e011e53b"
+  },
+  "v1/src/client/RiddleUI.client.luau": {
+    "mtime": 1797092943.298603,
+    "seen": 1797164004.1965306,
+    "ast_hash": "edcc4d35bdc1cd7ed8edf0a9b12cf033",
+    "semantic_hash": "edcc4d35bdc1cd7ed8edf0a9b12cf033"
+  },
+  "v1/src/client/Trees.client.luau": {
+    "mtime": 1796937151.9572809,
+    "seen": 1797164004.1965315,
+    "ast_hash": "71af3bad014b7cb220bd0509f6e1a3cf",
+    "semantic_hash": "71af3bad014b7cb220bd0509f6e1a3cf"
+  },
+  "v1/src/server/FountainBlocks.luau": {
+    "mtime": 1796760919.5567844,
+    "seen": 1797164004.1965322,
+    "ast_hash": "d63bca405d1eaacba7f12dff2073eaba",
+    "semantic_hash": "d63bca405d1eaacba7f12dff2073eaba"
+  },
+  "v1/src/server/Main.server.luau": {
+    "mtime": 1797092822.5495777,
+    "seen": 1797164004.196533,
+    "ast_hash": "4abea2db33acc4d620d4a842287445c2",
+    "semantic_hash": "4abea2db33acc4d620d4a842287445c2"
+  },
+  "v1/src/server/Map.luau": {
+    "mtime": 1797015627.6252003,
+    "seen": 1797164004.1965334,
+    "ast_hash": "c0693eaf30eabf5f14cabe3a206f3d1b",
+    "semantic_hash": "c0693eaf30eabf5f14cabe3a206f3d1b"
+  },
+  "v1/src/server/Riddles/Easy.luau": {
+    "mtime": 1797092724.2481236,
+    "seen": 1797164004.1965342,
+    "ast_hash": "fb5023692ea0c8a612b2920456451a90",
+    "semantic_hash": "fb5023692ea0c8a612b2920456451a90"
+  },
+  "v1/src/server/Riddles/Expert.luau": {
+    "mtime": 1797092726.4344049,
+    "seen": 1797164004.1965349,
+    "ast_hash": "42b5f03ee1f6954b089b8c971734cca3",
+    "semantic_hash": "42b5f03ee1f6954b089b8c971734cca3"
+  },
+  "v1/src/server/Riddles/Hard.luau": {
+    "mtime": 1797092725.7455025,
+    "seen": 1797164004.1965356,
+    "ast_hash": "17b06efd9f44a5aa8da9e0c357ed2998",
+    "semantic_hash": "17b06efd9f44a5aa8da9e0c357ed2998"
+  },
+  "v1/src/server/Riddles/Legendary.luau": {
+    "mtime": 1797092943.299607,
+    "seen": 1797164004.1965363,
+    "ast_hash": "9e4e6c4a1500c341e47ebd71b1d98b69",
+    "semantic_hash": "9e4e6c4a1500c341e47ebd71b1d98b69"
+  },
+  "v1/src/server/Riddles/Medium.luau": {
+    "mtime": 1797092725.0168052,
+    "seen": 1797164004.1965373,
+    "ast_hash": "358df79d0caa7388ee23fe3fceb3e695",
+    "semantic_hash": "358df79d0caa7388ee23fe3fceb3e695"
+  },
+  "v1/src/server/Riddles/init.luau": {
+    "mtime": 1797092773.3430328,
+    "seen": 1797164004.1965382,
+    "ast_hash": "1b93554542c7286fd350f49b78e2573c",
+    "semantic_hash": "1b93554542c7286fd350f49b78e2573c"
+  },
+  "v1/src/server/TableMatch.luau": {
+    "mtime": 1797092773.344033,
+    "seen": 1797164004.196539,
+    "ast_hash": "ad63501142335c4958b77bf608ee54eb",
+    "semantic_hash": "ad63501142335c4958b77bf608ee54eb"
+  },
+  "v1/src/shared/Remotes.luau": {
+    "mtime": 1797092773.3420327,
+    "seen": 1797164004.1965394,
+    "ast_hash": "4d948e36473eab81a3647ae14a39c09f",
+    "semantic_hash": "4d948e36473eab81a3647ae14a39c09f"
+  },
+  "v1/src/shared/Rules.luau": {
+    "mtime": 1797092773.3410335,
+    "seen": 1797164004.19654,
+    "ast_hash": "57a69ea51e22667e2741457a337b27bd",
+    "semantic_hash": "57a69ea51e22667e2741457a337b27bd"
+  },
+  "v1/tests/MatchTest.luau": {
+    "mtime": 1797092854.9346862,
+    "seen": 1797164004.1965408,
+    "ast_hash": "8ba869baf4b759452ddb5a42e46b7b45",
+    "semantic_hash": "8ba869baf4b759452ddb5a42e46b7b45"
+  },
+  "v1/tests/RiddlesTest.luau": {
+    "mtime": 1797092854.9336832,
+    "seen": 1797164004.1965415,
+    "ast_hash": "f1970da068b937ab6c90d1e715a13334",
+    "semantic_hash": "f1970da068b937ab6c90d1e715a13334"
+  },
+  "v1/tests/RulesTest.luau": {
+    "mtime": 1797092854.9326842,
+    "seen": 1797164004.1965423,
+    "ast_hash": "6991d1975970515042f3ce52cd273c02",
+    "semantic_hash": "6991d1975970515042f3ce52cd273c02"
+  }
+}

@@ -2,7 +2,8 @@
 -- { coins, wins, played, streak, lastDay, effects = { [id] = true }, effect = worn id or "", pets = { [id] = true }, pet = worn id or "",
 --   matchDay, matchCoins = coins matches paid that UTC day, for the daily cap (Daily.matchPay),
 --   receipts = { [PurchaseId] = os.time() } of coin packs already paid, so a receipt never pays twice,
---   tutorial = true once they finished How to Play }.
+--   tutorial = true once they finished How to Play,
+--   solved = { [riddle id] = true } pages of the Riddle Book, bookPaid = { [level] = true } full chapters paid }.
 -- Coins and stats earned are kept as pending deltas and added inside UpdateAsync, so a stale copy on another
 -- server can never overwrite them. The daily claim is checked and paid inside UpdateAsync too,
 -- so hopping servers can't claim twice.
@@ -14,6 +15,8 @@ local Daily = require(ReplicatedStorage.Shared.Daily)
 local Effects = require(ReplicatedStorage.Shared.Effects)
 local Pets = require(ReplicatedStorage.Shared.Pets)
 local Analytics = require(script.Parent.Analytics)
+local Book = require(script.Parent.Book)
+local bank = require(script.Parent.Bank)
 
 local PlayerData = {}
 
@@ -32,7 +35,7 @@ local function owns(player: Player, s, k, id: string): boolean
 end
 
 local function fresh()
-	return { coins = 0, wins = 0, played = 0, streak = 0, lastDay = 0, effects = {}, effect = "", pets = {}, pet = "", matchDay = 0, matchCoins = 0, receipts = {}, tutorial = false }
+	return { coins = 0, wins = 0, played = 0, streak = 0, lastDay = 0, effects = {}, effect = "", pets = {}, pet = "", matchDay = 0, matchCoins = 0, receipts = {}, tutorial = false, solved = {}, bookPaid = {} }
 end
 
 -- Fill fields missing from records saved before they existed.
@@ -47,7 +50,19 @@ local function upgrade(data)
 	data.matchDay, data.matchCoins = data.matchDay or 0, data.matchCoins or 0
 	data.receipts = data.receipts or {}
 	data.tutorial = data.tutorial == true
+	data.solved = data.solved or {}
+	data.bookPaid = data.bookPaid or {}
 	return data
+end
+
+-- Book pages and paid chapters only ever grow: fold `from`'s into `into`.
+local function keepBook(into, from)
+	for id in from.solved do
+		into.solved[id] = true
+	end
+	for level in from.bookPaid do
+		into.bookPaid[level] = true
+	end
 end
 
 -- Fold a daily match-coin count into a record: the later day wins, the same day keeps the higher count.
@@ -74,8 +89,9 @@ end
 
 -- Take a freshly saved record as ours, plus anything earned while the save was in flight.
 local function adopt(s, result)
-	local day, earned, tutorial = s.data.matchDay, s.data.matchCoins, s.data.tutorial
+	local day, earned, tutorial, before = s.data.matchDay, s.data.matchCoins, s.data.tutorial, s.data
 	s.data = upgrade(result)
+	keepBook(s.data, before) -- pages solved here but not saved yet
 	for _, k in COUNTED do
 		s.data[k] += s.pending[k]
 	end
@@ -177,12 +193,14 @@ function PlayerData.save(player: Player)
 	local tutorial = s.data.tutorial
 	local day, earned = s.data.matchDay, s.data.matchCoins
 	local vip = player:GetAttribute("VIP") == true
+	local mine = s.data
 	local ok, result = pcall(function()
 		return store:UpdateAsync(tostring(player.UserId), function(old)
 			old = upgrade(old or fresh())
 			for k, n in sending do
 				old[k] += n
 			end
+			keepBook(old, mine)
 			for k, id in worn do
 				if id == "" or old[k.owned][id] or vip then
 					old[k.worn] = id
@@ -264,13 +282,14 @@ function PlayerData.buy(player: Player, kind: string, id: string): boolean
 	local bought = false
 	if s.canSave then
 		lock(s)
-		local sending = table.clone(s.pending)
+		local sending, mine = table.clone(s.pending), s.data
 		local ok, result = pcall(function()
 			return store:UpdateAsync(tostring(player.UserId), function(old)
 				old = upgrade(old or fresh())
 				for k, n in sending do
 					old[k] += n
 				end
+				keepBook(old, mine) -- the coins sent may include a chapter reward: save its paid mark with them
 				if old[item.owned][id] or old.coins < price then
 					return nil -- owned already (another server) or not enough coins: change nothing
 				end
@@ -300,6 +319,47 @@ function PlayerData.buy(player: Player, kind: string, id: string): boolean
 		Analytics.coins(player, false, price, s.data.coins, Enum.AnalyticsEconomyTransactionType.Shop, kind .. ":" .. id)
 	end
 	return bought
+end
+
+-- A riddle solved: a new page in their Riddle Book (saved with the next save). The page that fills a chapter pays
+-- its reward once; the coins and the paid mark go out in the same write. Returns true if the page is new.
+function PlayerData.solve(player: Player, q): boolean
+	local s = sessions[player]
+	if not s or type(q.id) ~= "string" or s.data.solved[q.id] then
+		return false
+	end
+	s.data.solved[q.id] = true
+	s.dirty = true
+	local p = Book.progress(bank, s.data.solved)[q.level]
+	if p and p.solved == p.total and not s.data.bookPaid[q.level] then
+		s.data.bookPaid[q.level] = true
+		local reward = Book.REWARDS[q.level]
+		PlayerData.add(player, reward)
+		Analytics.coins(player, true, reward, s.data.coins, Enum.AnalyticsEconomyTransactionType.Gameplay, "Book:" .. q.level)
+	end
+	return true
+end
+
+-- The Riddle Book for its owner's client: per level the pages solved and in total, the reward, whether it is paid,
+-- and the solved riddles with their answers. Unsolved riddles never leave the server.
+function PlayerData.book(player: Player)
+	local s = sessions[player]
+	if not s then
+		return nil
+	end
+	local progress = Book.progress(bank, s.data.solved)
+	local chapters, byLevel = {}, {}
+	for _, level in Book.LEVELS do
+		local p = progress[level]
+		byLevel[level] = { level = level, solved = p.solved, total = p.total, reward = Book.REWARDS[level], paid = s.data.bookPaid[level] == true, pages = {} }
+		table.insert(chapters, byLevel[level])
+	end
+	for _, q in bank do
+		if s.data.solved[q.id] and byLevel[q.level] then
+			table.insert(byLevel[q.level].pages, { q.question, q.answers[1] })
+		end
+	end
+	return chapters
 end
 
 -- How to Play finished: never shown on its own again. Saved with the next save.

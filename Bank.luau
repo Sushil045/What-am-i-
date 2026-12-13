@@ -1,2 +1,2 @@
--- Original bank pending. Schema: {level, question, answers, explanation}
+-- Original bank pending. Schema: {id, level, question, answers, explanation}. id: unique and never changed (Riddle Book page).
 return {}

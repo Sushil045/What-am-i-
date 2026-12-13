@@ -1,0 +1,36 @@
+{
+  "name": "What Am I?",
+  "tree": {
+    "$className": "DataModel",
+    "ReplicatedStorage": {
+      "RiddleEvent": { "$className": "RemoteEvent" },
+      "Shared": { "$path": "src/shared" }
+    },
+    "ServerScriptService": {
+      "Bank": { "$path": "Bank.luau" },
+      "Match": { "$path": "Match.server.luau" },
+      "Book": { "$path": "src/server/Book.luau" },
+      "PlayerData": { "$path": "src/server/PlayerData.luau" },
+      "Analytics": { "$path": "src/server/Analytics.luau" },
+      "Pets": { "$path": "src/server/Pets.server.luau" },
+      "Shop": { "$path": "src/server/Shop.server.luau" }
+    },
+    "ServerStorage": {
+      "Tests": { "$path": "tests" }
+    },
+    "StarterPlayer": {
+      "StarterPlayerScripts": {
+        "Panel": { "$path": "Panel.client.luau" },
+        "StoryMotion": { "$path": "StoryMotion.client.luau" },
+        "Book": { "$path": "src/client/Book.client.luau" },
+        "EffectArt": { "$path": "src/client/EffectArt.luau" },
+        "EffectBadges": { "$path": "src/client/EffectBadges.client.luau" },
+        "HudBar": { "$path": "src/client/HudBar.luau" },
+        "Lobby": { "$path": "src/client/Lobby.client.luau" },
+        "Pets": { "$path": "src/client/Pets.client.luau" },
+        "Rewards": { "$path": "src/client/Rewards.client.luau" },
+        "ShopUI": { "$path": "src/client/ShopUI.client.luau" }
+      }
+    }
+  }
+}

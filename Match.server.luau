@@ -6,6 +6,12 @@ local Analytics=require(script.Parent.Analytics)
 local remotes=require(game.ReplicatedStorage.Shared.Remotes)
 remotes.FinishTutorial.OnServerEvent:Connect(function(p) Data.finishTutorial(p) end)
 remotes.ClaimDaily.OnServerEvent:Connect(function(p) Data.claimDaily(p) end)
+local bookAsked={}
+Players.PlayerRemoving:Connect(function(p) bookAsked[p]=nil end)
+remotes.Book.OnServerEvent:Connect(function(p)
+ if bookAsked[p] and os.clock()-bookAsked[p]<1 then return end -- the reply can be long: one a second
+ bookAsked[p]=os.clock() remotes.Book:FireClient(p,Data.book(p))
+end)
 local rooms={}
 local roster={}
 local levels={"Easy","Easy","Easy","Medium","Medium","Hard","Hard","Expert","Expert","Legendary"}
@@ -161,7 +167,7 @@ event.OnServerEvent:Connect(function(p,action,answer,round)
  for _,a in r.q.answers do
  if guess~="" and normalize(a)==guess then
  local points=100+math.floor(25*left/times[r.q.level])
- v.score+=points v.solved=true v.feedback="Correct!  +"..points break
+ v.score+=points v.solved=true v.feedback="Correct!  +"..points..(Data.solve(p,r.q) and "   📖 New page!" or "") break
  end end
  event:FireClient(p,r.phase,r.message,r.deadline,board(r),v.feedback,v.solved,r.round)
 end)

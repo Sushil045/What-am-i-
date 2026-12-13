@@ -16,7 +16,7 @@ end
 local hud=require(script.Parent:WaitForChild("HudBar"))
 local guide=hud.tile("▶","Play",0,Color3.fromRGB(28,181,119))
 guide.Activated:Connect(function() event:FireServer("quick") end)
-local help=hud.tile("rbxassetid://74734477549926","Rules",1,Color3.fromRGB(94,117,239))
+local help=hud.tile("❓","Rules",1,Color3.fromRGB(94,117,239))
 local sheet,show=hud.window("RiddleHelp","How to play",460,330)
 local pages={"Choose a table or press Play. Sit alone for practice or invite friends to compete.","Read the clue and type your answer privately. Try again until time runs out.","Solve 10 riddles. Each is worth 100 points plus up to 25 for speed. Highest score wins!"}
 local page=1
