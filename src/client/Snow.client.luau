@@ -1,64 +1,71 @@
--- ❄️ Falling snow around the local camera. Three layers on invisible plates that follow the camera: a few big flakes
--- right in front of you, a thick middle layer, and a distant curtain that fills the view. Flakes are opaque, lit
--- white and fall at a steady snowfall pace (gravity against drag: about 6 studs/s) while slow gusts make them
--- drift. Snow pauses under a roof. Client-only: nothing replicates, and the cost is the same anywhere on the map.
+-- Local snowfall confined to the main deck. Flakes stay in world space as the player moves.
 local Players = game:GetService("Players")
 local RunService = game:GetService("RunService")
-
-local camera = workspace.CurrentCamera
-local FALL, DRAG = 4, 0.65 -- downward pull and air drag: settles at FALL / DRAG ≈ 6 studs/s
-
-local function layer(name, size, height, rate, flake)
-	local plate = Instance.new("Part")
-	plate.Name = name
-	plate.Anchored, plate.CanCollide, plate.CanQuery, plate.CanTouch = true, false, false, false
-	plate.Transparency, plate.CastShadow = 1, false
-	plate.Size = Vector3.new(size, 1, size)
-	local e = Instance.new("ParticleEmitter")
-	e.Texture = "rbxasset://textures/particles/smoke_main.dds" -- built-in soft round blob
-	e.EmissionDirection = Enum.NormalId.Bottom
-	e.Rate = rate
-	local fall = height / (FALL / DRAG) -- seconds to fall past the camera
-	e.Lifetime = NumberRange.new(fall * 1.2, fall * 1.5)
-	e.Speed = NumberRange.new(1, 3)
-	e.SpreadAngle = Vector2.new(20, 20)
-	e.Drag = DRAG
-	e.Rotation, e.RotSpeed = NumberRange.new(0, 360), NumberRange.new(-60, 60)
-	-- a little size wobble so the flakes aren't all identical
-	e.Size = NumberSequence.new({ NumberSequenceKeypoint.new(0, flake, flake * 0.3), NumberSequenceKeypoint.new(1, flake, flake * 0.3) })
-	e.Transparency = NumberSequence.new({ NumberSequenceKeypoint.new(0, 1), NumberSequenceKeypoint.new(0.06, 0), NumberSequenceKeypoint.new(0.9, 0), NumberSequenceKeypoint.new(1, 1) })
-	e.LightInfluence, e.LightEmission, e.Brightness = 0, 0.15, 2 -- solid white in sun and shade alike
-	e.Color = ColorSequence.new(Color3.new(1, 1, 1))
-	e.Parent = plate
-	plate.Parent = camera -- local to this client
-	return { plate = plate, emitter = e, height = height }
+local player = Players.LocalPlayer
+local frame = workspace:WaitForChild("LakeWorld"):WaitForChild("Deck"):WaitForChild("Frame")
+local center, size = frame.Position, frame.Size
+local surface = center.Y + size.Y / 2 + 1
+local layers = {}
+local function layer(name, width, height, speed, rate, diameter)
+    local plate = Instance.new("Part")
+    plate.Name = name
+    plate.Anchored, plate.CanCollide, plate.CanTouch, plate.CanQuery = true, false, false, false
+    plate.Transparency, plate.CastShadow = 1, false
+    plate.Size = Vector3.new(width, 0.1, width)
+    local e = Instance.new("ParticleEmitter")
+    e.Enabled = false
+    e.Texture = "rbxasset://textures/particles/smoke_main.dds"
+    e.EmissionDirection = Enum.NormalId.Bottom
+    e.LockedToPart = false
+    e.Rate = rate
+    e.Speed = NumberRange.new(speed, speed * 1.08)
+    e.Lifetime = NumberRange.new((height - 0.2) / (speed * 1.08))
+    e.SpreadAngle = Vector2.new(4, 4)
+    e.Rotation = NumberRange.new(0, 360)
+    e.RotSpeed = NumberRange.new(-30, 30)
+    e.Size = NumberSequence.new({
+        NumberSequenceKeypoint.new(0, diameter, diameter * 0.28),
+        NumberSequenceKeypoint.new(1, diameter, diameter * 0.28),
+    })
+    e.Transparency = NumberSequence.new({
+        NumberSequenceKeypoint.new(0, 1), NumberSequenceKeypoint.new(0.13, 0.12),
+        NumberSequenceKeypoint.new(0.86, 0.12), NumberSequenceKeypoint.new(1, 1),
+    })
+    e.LightInfluence, e.LightEmission, e.Brightness = 0, 0.1, 1.8
+    e.Parent = plate
+    plate.Parent = workspace
+    table.insert(layers, {plate = plate, emitter = e, height = height, half = width / 2})
 end
+layer("DeckSnowNear", 52, 23, 4.4, 58, 0.43)
+layer("DeckSnowFar", 120, 35, 5.2, 82, 0.68)
 
--- shortcut: about 3,000 flakes alive at once; if phones struggle, lower the far layer's rate first.
-local layers = {
-	layer("SnowClose", 40, 14, 60, 0.45),
-	layer("SnowMid", 120, 30, 160, 0.8),
-	layer("SnowFar", 260, 45, 120, 1), -- far flakes a bit bigger to read at a distance; more piles into haze
-}
-
-local roofCheck = RaycastParams.new()
-roofCheck.FilterType = Enum.RaycastFilterType.Exclude
-local nextCheck = 0
-RunService.RenderStepped:Connect(function()
-	local at = camera.CFrame.Position
-	local t = os.clock()
-	-- wind: slow gusts that swing direction, so the flakes drift and swirl rather than drop straight
-	local wind = Vector3.new(math.noise(t * 0.12, 1.7) * 3, -FALL, math.noise(t * 0.12, 8.3) * 3)
-	for _, l in layers do
-		l.plate.CFrame = CFrame.new(at.X, at.Y + l.height, at.Z)
-		l.emitter.Acceleration = wind
-	end
-	if t >= nextCheck then
-		nextCheck = t + 0.5
-		local ignore = { Players.LocalPlayer.Character }
-		for _, l in layers do table.insert(ignore, l.plate) end
-		roofCheck.FilterDescendantsInstances = ignore
-		local open = workspace:Raycast(at, Vector3.new(0, 45, 0), roofCheck) == nil
-		for _, l in layers do l.emitter.Enabled = open end
-	end
+-- Bound spread and gust drift within a six-stud margin at each edge.
+local elapsed, active = 0, false
+local connection = RunService.Heartbeat:Connect(function(dt)
+    elapsed += dt
+    if elapsed < 0.1 then return end
+    elapsed = 0
+    local character = player.Character
+    local root = character and character:FindFirstChild("HumanoidRootPart")
+    local pos = root and root.Position
+    local inside = pos ~= nil and math.abs(pos.X-center.X) <= size.X/2
+        and math.abs(pos.Z-center.Z) <= size.Z/2 and pos.Y >= surface-1
+    if not inside and not active then return end
+    local t = os.clock()
+    for _,l in layers do
+        if inside then
+            local dx, dz = size.X/2-l.half-6, size.Z/2-l.half-6
+            l.plate.Position = Vector3.new(center.X + math.clamp(pos.X-center.X,-dx,dx),
+                surface+l.height, center.Z + math.clamp(pos.Z-center.Z,-dz,dz))
+            l.emitter.Acceleration = Vector3.new(0.095*math.sin(t*0.7),0,0.07*math.cos(t*0.51))
+        elseif active then
+            l.emitter:Clear()
+        end
+        l.emitter.Enabled = inside
+    end
+    active = inside
+end)
+script.Destroying:Connect(function()
+    connection:Disconnect()
+    for _,l in layers do l.plate:Destroy() end
 end)

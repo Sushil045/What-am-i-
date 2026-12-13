@@ -1,4 +1,4 @@
--- Lake world: wooden deck, terrain lake and flat sandy shore with block trees and rocks.
+-- Lake world: wooden deck, terrain lake and flat snowy shore with block trees and rocks.
 -- Run once in Studio's command bar.
 -- Water level is y = 0, the deck top is y = 3, the shore top is y = 4. Runs in phases with waits so Studio stays responsive.
 -- The Sphinx Oasis (workspace.RiddlePark), if present, is moved to ServerStorage, not deleted.
@@ -43,12 +43,14 @@ local function block(parent, name, cf, size, color, shadow)
 	return p
 end
 
--- Flat sand supports the trees and rocks without a grass field or mountain ring.
+-- The flat shore supports the trees and rocks without a grass field or mountain ring.
 T:FillCylinder(CFrame.new(0, -10, 0), 28, SAND_R, M.Sand)
 T:FillCylinder(CFrame.new(0, -12, 0), 24, LAKE_R, M.Air) -- water won't replace solid cells: carve first
 T:FillCylinder(CFrame.new(0, -12, 0), 24, LAKE_R, M.Water)
 T:FillCylinder(CFrame.new(0, 3, 0), 6, LAKE_R, M.Air)
 T:FillCylinder(CFrame.new(0, -26, 0), 4, LAKE_R + 20, M.Sand) -- lake bed
+local snowEdge = SAND_R + 8
+T:ReplaceMaterial(Region3.new(V(-snowEdge, -8, -snowEdge), V(snowEdge, 12, snowEdge)), 4, M.Sand, M.Snow)
 task.wait()
 
 -- ---------- 3. Deck: planks, pilings, railing ----------
