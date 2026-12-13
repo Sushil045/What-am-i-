@@ -3,7 +3,7 @@
 --   matchDay, matchCoins = coins matches paid that UTC day, for the daily cap (Daily.matchPay),
 --   receipts = { [PurchaseId] = os.time() } of coin packs already paid, so a receipt never pays twice,
 --   tutorial = true once they finished How to Play,
---   solved = { [riddle id] = true } pages of the Riddle Book, bookPaid = { [level] = true } full chapters paid }.
+--   solved = { [riddle id] = true } pages of the Riddle Book, bookPaid = { [chapter] = true } full book paid }.
 -- Coins and stats earned are kept as pending deltas and added inside UpdateAsync, so a stale copy on another
 -- server can never overwrite them. The daily claim is checked and paid inside UpdateAsync too,
 -- so hopping servers can't claim twice.
@@ -330,12 +330,11 @@ function PlayerData.solve(player: Player, q): boolean
 	end
 	s.data.solved[q.id] = true
 	s.dirty = true
-	local p = Book.progress(bank, s.data.solved)[q.level]
-	if p and p.solved == p.total and not s.data.bookPaid[q.level] then
-		s.data.bookPaid[q.level] = true
-		local reward = Book.REWARDS[q.level]
-		PlayerData.add(player, reward)
-		Analytics.coins(player, true, reward, s.data.coins, Enum.AnalyticsEconomyTransactionType.Gameplay, "Book:" .. q.level)
+	local p = Book.progress(bank, s.data.solved)
+	if p.solved == p.total and not s.data.bookPaid[Book.CHAPTER] then
+		s.data.bookPaid[Book.CHAPTER] = true
+		PlayerData.add(player, Book.REWARD)
+		Analytics.coins(player, true, Book.REWARD, s.data.coins, Enum.AnalyticsEconomyTransactionType.Gameplay, "Book:" .. Book.CHAPTER)
 	end
 	return true
 end
@@ -347,19 +346,14 @@ function PlayerData.book(player: Player)
 	if not s then
 		return nil
 	end
-	local progress = Book.progress(bank, s.data.solved)
-	local chapters, byLevel = {}, {}
-	for _, level in Book.LEVELS do
-		local p = progress[level]
-		byLevel[level] = { level = level, solved = p.solved, total = p.total, reward = Book.REWARDS[level], paid = s.data.bookPaid[level] == true, pages = {} }
-		table.insert(chapters, byLevel[level])
-	end
+	local p = Book.progress(bank, s.data.solved)
+	local chapter = { level = Book.CHAPTER, solved = p.solved, total = p.total, reward = Book.REWARD, paid = s.data.bookPaid[Book.CHAPTER] == true, pages = {} }
 	for _, q in bank do
-		if s.data.solved[q.id] and byLevel[q.level] then
-			table.insert(byLevel[q.level].pages, { q.question, q.answers[1] })
+		if s.data.solved[q.id] then
+			table.insert(chapter.pages, { q.question, q.answers[1] })
 		end
 	end
-	return chapters
+	return { chapter } -- a list of one: the client draws chapters as a list
 end
 
 -- How to Play finished: never shown on its own again. Saved with the next save.

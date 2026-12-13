@@ -1,4 +1,4 @@
--- 📖 Riddle Book tile and window: one chapter per level with its progress and reward, and the riddles this player
+-- 📖 Riddle Book tile and window: the book's one chapter with its progress and reward, and the riddles this player
 -- has solved, with their answers. The server sends the book when the window opens (PlayerData.book).
 local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
@@ -6,7 +6,7 @@ local HudBar = require(script.Parent:WaitForChild("HudBar"))
 local Remotes = require(ReplicatedStorage:WaitForChild("Shared"):WaitForChild("Remotes"))
 
 local BROWN = Color3.fromRGB(90, 42, 0) -- small text on the yellow windows
-local COLORS = { Easy = HudBar.GREEN, Medium = HudBar.BLUE, Hard = HudBar.PURPLE, Expert = HudBar.RED, Legendary = HudBar.RIM }
+local COLORS = { Riddles = HudBar.GREEN }
 
 local tile, setBadge = HudBar.tile(HudBar.ICONS.Book, "Book", 3, Color3.fromRGB(230, 150, 40))
 local sheet, show = HudBar.window("RiddleBook", "Riddle Book", 600, 620)
@@ -23,7 +23,7 @@ local function make(class, props)
 end
 
 local hint = make("TextLabel", {
-	LayoutOrder = 2, Size = UDim2.new(1, 0, 0, 22), BackgroundTransparency = 1, Text = "Solve every riddle of a level to fill its chapter.",
+	LayoutOrder = 2, Size = UDim2.new(1, 0, 0, 22), BackgroundTransparency = 1, Text = "Solve every riddle to fill your book.",
 	TextSize = 18, Font = HudBar.BODY_BOLD, TextColor3 = BROWN, TextWrapped = true, Parent = sheet,
 })
 local chaptersFrame = make("Frame", { LayoutOrder = 3, Size = UDim2.new(1, 0, 0, 0), AutomaticSize = Enum.AutomaticSize.Y, BackgroundTransparency = 1, Parent = sheet })
@@ -82,7 +82,7 @@ local function draw()
 		hint.Text = "Your book couldn't load. Try again in a moment."
 		return
 	end
-	hint.Text = "Solve every riddle of a level to fill its chapter."
+	hint.Text = "Solve every riddle to fill your book."
 	for i, c in book do
 		local b = make("TextButton", { LayoutOrder = i, Size = UDim2.new(1, 0, 0, 58), Text = "", AutoButtonColor = true, Parent = chaptersFrame })
 		HudBar.paint(b, COLORS[c.level] or HudBar.GREY, 14, 3)

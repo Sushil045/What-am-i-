@@ -16,7 +16,7 @@ z  +36  Open sand: two 2-player tables
 z  +58  Shop stall (west)  ·  Riddle Book stone wall (east)
 z  +75  Spawn
 ```
-- Tables grow with group size toward the sphinx. Every match still runs Easy to Legendary (Match.server.luau).
+- Tables grow with group size toward the sphinx. Every match plays 10 random riddles from the one pool (Match.server.luau).
 - Ramps (wedges) climb each terrace; no step is taller than the character can walk.
 - Walk spawn to the far table: about 140 studs, roughly 9 s at default speed.
 

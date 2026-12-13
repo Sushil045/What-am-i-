@@ -12,6 +12,7 @@
       "Book": { "$path": "src/server/Book.luau" },
       "PlayerData": { "$path": "src/server/PlayerData.luau" },
       "Analytics": { "$path": "src/server/Analytics.luau" },
+      "Leaderboard": { "$path": "src/server/Leaderboard.luau" },
       "Pets": { "$path": "src/server/Pets.server.luau" },
       "Shop": { "$path": "src/server/Shop.server.luau" }
     },
@@ -29,7 +30,9 @@
         "Lobby": { "$path": "src/client/Lobby.client.luau" },
         "Pets": { "$path": "src/client/Pets.client.luau" },
         "Rewards": { "$path": "src/client/Rewards.client.luau" },
-        "ShopUI": { "$path": "src/client/ShopUI.client.luau" }
+        "ShopUI": { "$path": "src/client/ShopUI.client.luau" },
+        "Snow": { "$path": "src/client/Snow.client.luau" },
+        "Boards": { "$path": "src/client/Boards.client.luau" }
       }
     }
   }

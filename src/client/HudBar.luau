@@ -59,6 +59,93 @@ HudBar.GREY = Color3.fromRGB(138, 147, 174)
 HudBar.CREAM = Color3.fromRGB(255, 246, 220)
 HudBar.SUNNY = ColorSequence.new(Color3.fromRGB(255, 240, 31), Color3.fromRGB(255, 150, 26)) -- window yellow to orange
 
+-- Textured art: 9-slice images designed in Figma ("What Am I? - Match UI") and drawn by tools/render_ui.py.
+-- id, slice centre (image pixels), corner scale, and for buttons the colour that picks them.
+local BTN = Rect.new(34, 30, 246, 64)
+HudBar.ART = {
+	panelSun = { 130062257820266, Rect.new(50, 50, 590, 370), 0.5 },
+	pill = { 126984243727707, Rect.new(44, 41, 156, 43), 0.45 },
+	green = { 127391446666194, BTN, 0.45, HudBar.GREEN },
+	gold = { 76298388458846, BTN, 0.45, Color3.fromRGB(255, 184, 31) },
+	grey = { 76123943970394, BTN, 0.45, HudBar.GREY },
+	red = { 119299745909636, BTN, 0.45, HudBar.RED },
+	purple = { 112703075743801, BTN, 0.45, HudBar.PURPLE },
+	blue = { 94049008403035, BTN, 0.45, HudBar.BLUE },
+	pink = { 106147966393048, BTN, 0.45, Color3.fromRGB(240, 90, 150) },
+	orange = { 71459735170238, BTN, 0.45, Color3.fromRGB(230, 150, 40) },
+}
+HudBar.TROPHY_IMAGE = "rbxassetid://138074776873949"
+HudBar.CASH_IMAGE = "rbxassetid://92677444610326"
+
+-- Puts art `key` on an ImageLabel (or makes one filling `parent`).
+function HudBar.art(key: string, image: ImageLabel?): ImageLabel
+	local a = HudBar.ART[key]
+	local i = image or Instance.new("ImageLabel")
+	i.BackgroundTransparency = 1
+	if not image then
+		i.Size = UDim2.fromScale(1, 1)
+	end
+	i.Image = "rbxassetid://" .. a[1]
+	i.ScaleType = Enum.ScaleType.Slice
+	i.SliceCenter = a[2]
+	i.SliceScale = a[3]
+	return i
+end
+
+-- The button art closest to a colour, so callers keep passing colours (HudBar.GREEN, tier colours...).
+function HudBar.artFor(color: Color3): string
+	local best, bestD = "green", math.huge
+	for key, a in HudBar.ART do
+		local c = a[4]
+		if c then
+			local d = (c.R - color.R) ^ 2 + (c.G - color.G) ^ 2 + (c.B - color.B) ^ 2
+			if d < bestD then
+				best, bestD = key, d
+			end
+		end
+	end
+	return best
+end
+
+-- Dresses a TextButton in button art. The button goes see-through; its BackgroundColor3 picks the art and its
+-- Text, TextSize and TextColor3 are mirrored onto an outlined label on top, so callers change them as before.
+function HudBar.dress(b: TextButton): ImageLabel
+	b.BackgroundTransparency = 1
+	b.TextTransparency = 1
+	local face = Instance.new("ImageLabel")
+	face.Name = "Face"
+	face.Size = UDim2.fromScale(1, 1)
+	face.ZIndex = b.ZIndex
+	face.Parent = b
+	local label = Instance.new("TextLabel")
+	label.BackgroundTransparency = 1
+	label.Position = UDim2.fromOffset(6, 1)
+	label.Size = UDim2.new(1, -12, 0.86, -2)
+	label.Font = HudBar.TITLE
+	label.TextWrapped = true
+	label.ZIndex = b.ZIndex
+	label.Parent = face
+	HudBar.outline(label, 2)
+	local function sync()
+		HudBar.art(HudBar.artFor(b.BackgroundColor3), face)
+		label.Text, label.TextSize, label.TextColor3 = b.Text, b.TextSize, b.TextColor3
+		face.ZIndex, label.ZIndex = b.ZIndex, b.ZIndex
+	end
+	for _, prop in { "BackgroundColor3", "Text", "TextSize", "TextColor3", "ZIndex" } do
+		b:GetPropertyChangedSignal(prop):Connect(sync)
+	end
+	sync()
+	b.MouseButton1Down:Connect(function()
+		face.Position = UDim2.fromOffset(0, 3)
+	end)
+	for _, ev in { b.MouseButton1Up, b.MouseLeave } do
+		ev:Connect(function()
+			face.Position = UDim2.new()
+		end)
+	end
+	return face
+end
+
 local TweenService = game:GetService("TweenService")
 local RunService = game:GetService("RunService")
 local GuiService = game:GetService("GuiService")
@@ -102,10 +189,9 @@ end
 function HudBar.button(parent: Instance?, text: string, color: Color3, w: number, h: number): TextButton
 	local b = new("TextButton", {
 		Size = UDim2.fromOffset(w, h), Text = text, TextSize = math.floor(h * 0.45), Font = HudBar.TITLE, TextColor3 = Color3.new(1, 1, 1),
-		TextScaled = false, AutoButtonColor = true,
+		TextScaled = false, AutoButtonColor = false, BackgroundColor3 = color,
 	}, parent)
-	HudBar.paint(b, color, math.min(14, h / 2), 3)
-	HudBar.outline(b, 2)
+	HudBar.dress(b)
 	return b
 end
 
@@ -173,8 +259,9 @@ function HudBar.window(name: string, titleText: string, w: number, fitHeight: nu
 	local frame = new("Frame", {
 		AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.fromScale(0.5, 0.5), Size = UDim2.fromOffset(w, 0), AutomaticSize = Enum.AutomaticSize.Y, Active = true,
 	}, wgui)
-	HudBar.paint(frame, Color3.new(1, 1, 1), 26, 5, HudBar.SUNNY)
-	new("UIPadding", { PaddingTop = UDim.new(0, 6), PaddingBottom = UDim.new(0, 6), PaddingLeft = UDim.new(0, 6), PaddingRight = UDim.new(0, 6) }, frame)
+	frame.BackgroundTransparency = 1
+	HudBar.art("panelSun").Parent = frame -- under the content: children added later draw on top
+	new("UIPadding", { PaddingTop = UDim.new(0, 6), PaddingBottom = UDim.new(0, 14), PaddingLeft = UDim.new(0, 6), PaddingRight = UDim.new(0, 6) }, frame)
 	-- On short screens (phones) the window stops shrinking at MIN_SCALE and its content scrolls instead.
 	local body = new("ScrollingFrame", {
 		Size = UDim2.fromScale(1, 0), BackgroundTransparency = 1, BorderSizePixel = 0, ScrollingDirection = Enum.ScrollingDirection.Y,
@@ -182,8 +269,6 @@ function HudBar.window(name: string, titleText: string, w: number, fitHeight: nu
 	}, frame)
 	new("UIPadding", { PaddingTop = UDim.new(0, 4), PaddingBottom = UDim.new(0, 4), PaddingLeft = UDim.new(0, 4), PaddingRight = UDim.new(0, 4) }, body)
 	local sheet = new("Frame", { Size = UDim2.new(1, 0, 0, 0), AutomaticSize = Enum.AutomaticSize.Y, BackgroundTransparency = 1 }, body)
-	new("UICorner", { CornerRadius = UDim.new(0, 20) }, sheet)
-	new("UIStroke", { Color = HudBar.RIM, Thickness = 4, ApplyStrokeMode = Enum.ApplyStrokeMode.Border }, sheet)
 	new("UIPadding", { PaddingTop = UDim.new(0, 12), PaddingBottom = UDim.new(0, 18), PaddingLeft = UDim.new(0, 18), PaddingRight = UDim.new(0, 18) }, sheet)
 	new("UIListLayout", { Padding = UDim.new(0, 10), HorizontalAlignment = Enum.HorizontalAlignment.Center, SortOrder = Enum.SortOrder.LayoutOrder }, sheet)
 	local title = HudBar.text(sheet, titleText, 40)
@@ -191,10 +276,9 @@ function HudBar.window(name: string, titleText: string, w: number, fitHeight: nu
 	new("UIPadding", { PaddingLeft = UDim.new(0, 6), PaddingRight = UDim.new(0, 60) }, title)
 	local close = new("TextButton", {
 		AnchorPoint = Vector2.new(1, 0), Position = UDim2.new(1, -10, 0, 10), Size = UDim2.fromOffset(52, 52), Text = "X", TextSize = 30,
-		Font = HudBar.TITLE, TextColor3 = Color3.new(1, 1, 1), ZIndex = 2,
+		Font = HudBar.TITLE, TextColor3 = Color3.new(1, 1, 1), ZIndex = 2, BackgroundColor3 = HudBar.RED, AutoButtonColor = false,
 	}, frame)
-	HudBar.paint(close, HudBar.RED, 26, 4)
-	HudBar.outline(close, 2)
+	HudBar.dress(close)
 	local scale = new("UIScale", {}, frame)
 	local fitScale = 1
 	local function fitBody() -- as tall as the content, but no taller than the screen
@@ -263,12 +347,11 @@ function HudBar.coin(size: number, image: string?): ImageLabel
 	return c
 end
 
--- A chunky 3D button: a coloured face on a darker lip, a glossy shine, an icon (image id or emoji) and a label.
+-- A chunky 3D button: textured art in the nearest colour, an icon (image id or emoji) and a label.
 -- It sinks onto its lip when pressed and grows a little on hover. Returns the button and a
 -- function to show its red "!" badge.
 local LIP = 6
 function HudBar.tile(icon: string, text: string, order: number, color: Color3): (TextButton, (boolean) -> ())
-	local h, s, v = color:ToHSV()
 	local b = Instance.new("TextButton")
 	b.LayoutOrder = order
 	b.Size = UDim2.fromOffset(84, 84 + LIP)
@@ -277,46 +360,12 @@ function HudBar.tile(icon: string, text: string, order: number, color: Color3): 
 	b.Parent = bar
 	HudBar.rays(b, UDim2.fromOffset(42, 42), 150)
 
-	local lip = Instance.new("Frame")
-	lip.Position = UDim2.fromOffset(0, LIP)
-	lip.Size = UDim2.fromOffset(84, 84)
-	lip.BackgroundColor3 = Color3.fromHSV(h, math.min(1, s * 1.1), v * 0.55)
-	lip.Parent = b
-	local face = Instance.new("Frame")
-	face.Size = UDim2.fromOffset(84, 84)
-	face.BackgroundColor3 = color
+	-- the face is the button art (its darker lip is part of the image); the colour picks the art
+	local face = HudBar.art(HudBar.artFor(color))
+	face.Size = UDim2.fromOffset(84, 84 + LIP)
 	face.Parent = b
-	for _, f in { lip, face } do
-		local c = Instance.new("UICorner")
-		c.CornerRadius = UDim.new(0, 18)
-		c.Parent = f
-		local edge = Instance.new("UIStroke")
-		edge.Color = HudBar.INK
-		edge.Thickness = 3
-		edge.ApplyStrokeMode = Enum.ApplyStrokeMode.Border
-		edge.Parent = f
-	end
-	local grad = Instance.new("UIGradient")
-	grad.Rotation = 90
-	grad.Color = ColorSequence.new(Color3.new(1, 1, 1), Color3.fromRGB(200, 200, 200)) -- light top, darker bottom
-	grad.Parent = face
 	local hoverScale = Instance.new("UIScale")
 	hoverScale.Parent = face
-
-	-- Glossy shine across the top of the face.
-	local shine = Instance.new("Frame")
-	shine.Position = UDim2.fromOffset(7, 5)
-	shine.Size = UDim2.new(1, -14, 0, 30)
-	shine.BackgroundColor3 = Color3.new(1, 1, 1)
-	shine.BackgroundTransparency = 0.55
-	shine.Parent = face
-	local sc = Instance.new("UICorner")
-	sc.CornerRadius = UDim.new(0, 13)
-	sc.Parent = shine
-	local sg = Instance.new("UIGradient")
-	sg.Rotation = 90
-	sg.Transparency = NumberSequence.new(0, 1)
-	sg.Parent = shine
 
 	if icon:match("^rbxassetid://") then
 		local i = Instance.new("ImageLabel")
@@ -340,7 +389,7 @@ function HudBar.tile(icon: string, text: string, order: number, color: Color3): 
 	local l = Instance.new("TextLabel")
 	l.BackgroundTransparency = 1
 	l.AnchorPoint = Vector2.new(0.5, 1)
-	l.Position = UDim2.new(0.5, 0, 1, -5)
+	l.Position = UDim2.new(0.5, 0, 1, -5 - LIP)
 	l.Size = UDim2.new(1, -8, 0, 22)
 	l.Text = text
 	l.TextSize = 19
@@ -374,7 +423,7 @@ function HudBar.tile(icon: string, text: string, order: number, color: Color3): 
 	-- Press: the face sinks onto the lip. Hover: it grows a little.
 	local quick = TweenInfo.new(0.08)
 	local function sink(on)
-		TweenService:Create(face, quick, { Position = UDim2.fromOffset(0, on and LIP - 1 or 0) }):Play()
+		TweenService:Create(face, quick, { Position = UDim2.fromOffset(0, on and 3 or 0) }):Play()
 	end
 	local function grow(on)
 		TweenService:Create(hoverScale, TweenInfo.new(0.15, Enum.EasingStyle.Back), { Scale = on and 1.06 or 1 }):Play()

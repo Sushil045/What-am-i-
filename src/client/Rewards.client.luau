@@ -33,19 +33,34 @@ end
 
 -- ---------- coin counter ----------
 local top = make("ScreenGui", { Name = "Coins", ResetOnSpawn = false, DisplayOrder = 4, Parent = player:WaitForChild("PlayerGui") })
-local pill = make("Frame", {
-	AnchorPoint = Vector2.new(0.5, 0), Position = UDim2.new(0.5, 0, 0, 8), Size = UDim2.fromOffset(0, 44),
-	AutomaticSize = Enum.AutomaticSize.X, Parent = top,
+local counters = make("Frame", {
+	AnchorPoint = Vector2.new(0.5, 0), Position = UDim2.new(0.5, 0, 0, 8), Size = UDim2.fromOffset(0, 48),
+	AutomaticSize = Enum.AutomaticSize.X, BackgroundTransparency = 1, Parent = top,
 })
-HudBar.paint(pill, Color3.new(1, 1, 1), 22, 4, HudBar.SUNNY)
-make("UIPadding", { PaddingLeft = UDim.new(0, 6), PaddingRight = UDim.new(0, 18), Parent = pill })
-make("UIListLayout", { FillDirection = Enum.FillDirection.Horizontal, VerticalAlignment = Enum.VerticalAlignment.Center, Padding = UDim.new(0, 8), Parent = pill })
-HudBar.coin(34).Parent = pill
-local coinText = make("TextLabel", {
-	Size = UDim2.fromOffset(0, 40), AutomaticSize = Enum.AutomaticSize.X, BackgroundTransparency = 1, Text = "…",
-	TextSize = 28, Font = HudBar.TITLE, TextColor3 = Color3.new(1, 1, 1), Parent = pill,
-})
-HudBar.outline(coinText, 2.5)
+make("UIListLayout", { FillDirection = Enum.FillDirection.Horizontal, Padding = UDim.new(0, 22), Parent = counters })
+-- A night-blue pill with a big icon hanging off its left end and an outlined number.
+local function counter(order, image)
+	local holder = make("Frame", { LayoutOrder = order, Size = UDim2.fromOffset(0, 48), AutomaticSize = Enum.AutomaticSize.X, BackgroundTransparency = 1, Parent = counters })
+	local body = HudBar.art("pill")
+	body.Size = UDim2.new(1, -14, 0, 42)
+	body.Position = UDim2.fromOffset(14, 3)
+	body.Parent = holder
+	make("ImageLabel", { Size = UDim2.fromOffset(48, 48), BackgroundTransparency = 1, Image = image, ScaleType = Enum.ScaleType.Fit, ZIndex = 2, Parent = holder })
+	local text = make("TextLabel", {
+		Position = UDim2.fromOffset(52, 4), Size = UDim2.fromOffset(0, 40), AutomaticSize = Enum.AutomaticSize.X, BackgroundTransparency = 1,
+		Text = "…", TextSize = 26, Font = HudBar.TITLE, TextColor3 = Color3.new(1, 1, 1), ZIndex = 2, Parent = holder,
+	})
+	HudBar.outline(text, 2.5)
+	make("UIPadding", { PaddingRight = UDim.new(0, 18), Parent = text })
+	return holder, text
+end
+local _, winsText = counter(1, HudBar.TROPHY_IMAGE)
+local pill, coinText = counter(2, HudBar.CASH_IMAGE)
+local function showWins()
+	winsText.Text = tostring(player:GetAttribute("Wins") or 0)
+end
+player:GetAttributeChangedSignal("Wins"):Connect(showWins)
+showWins()
 local pillScale = make("UIScale", { Parent = pill })
 
 local shown = nil
