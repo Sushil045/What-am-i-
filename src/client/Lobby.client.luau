@@ -142,15 +142,35 @@ local function catalog(kind: string, titleText: string, blurb: string, items, ar
 		local head = HudBar.text(scroll, string.upper(tier.name) .. "  ·  " .. commas(tier.price) .. " coins", 26, tier.color)
 		head.LayoutOrder, head.Size, head.TextXAlignment = t * 2 - 1, UDim2.new(1, -20, 0, 34), Enum.TextXAlignment.Left
 		local grid = make("Frame", { LayoutOrder = t * 2, Size = UDim2.new(1, -12, 0, 0), AutomaticSize = Enum.AutomaticSize.Y, BackgroundTransparency = 1, Parent = scroll })
-		make("UIGridLayout", { CellSize = UDim2.fromOffset(184, 138), CellPadding = UDim2.fromOffset(10, 10), HorizontalAlignment = Enum.HorizontalAlignment.Center, SortOrder = Enum.SortOrder.LayoutOrder, Parent = grid })
+		make("UIGridLayout", { CellSize = UDim2.fromOffset(184, 138), CellPadding = UDim2.fromOffset(10, 18), HorizontalAlignment = Enum.HorizontalAlignment.Center, SortOrder = Enum.SortOrder.LayoutOrder, Parent = grid })
 		for k, e in items.LIST do
 			if e.tier == tier.id then
 				local card = make("Frame", { LayoutOrder = k, Parent = grid })
-				HudBar.paint(card, HudBar.PURPLE, 16, 4)
+				local edge = HudBar.paint(card, HudBar.PURPLE, 16, 4)
+				-- Rarer tiers shout louder: Rare and up get a tier-coloured edge, Legendary and up light rays behind the art.
+				if t >= 3 then
+					edge.Color = tier.color
+				end
+				if t >= 5 then
+					HudBar.rays(card, UDim2.new(0.5, 0, 0, 43), 120, tier.color)
+				end
 				art(card, e)
+				-- Can't afford: the card dims and the price button shows a lock and how many coins are still missing.
+				local dim = make("Frame", {
+					Size = UDim2.fromScale(1, 1), BackgroundColor3 = Color3.new(0, 0, 0), BackgroundTransparency = 0.5, ZIndex = 2, Visible = false, Parent = card,
+				})
+				make("UICorner", { CornerRadius = UDim.new(0, 16), Parent = dim })
+				local tag = make("TextLabel", {
+					AnchorPoint = Vector2.new(0, 0.5), Position = UDim2.fromOffset(10, 0), Size = UDim2.fromOffset(0, 22), AutomaticSize = Enum.AutomaticSize.X,
+					BackgroundColor3 = tier.color, Text = string.upper(tier.name), TextSize = 15, Font = HudBar.TITLE, TextColor3 = Color3.new(1, 1, 1), ZIndex = 3, Parent = card,
+				})
+				make("UICorner", { CornerRadius = UDim.new(0, 8), Parent = tag })
+				make("UIPadding", { PaddingLeft = UDim.new(0, 8), PaddingRight = UDim.new(0, 8), Parent = tag })
+				make("UIStroke", { Color = HudBar.INK, Thickness = 2, ApplyStrokeMode = Enum.ApplyStrokeMode.Border, Parent = tag })
+				HudBar.outline(tag, 1.5)
 				local b = HudBar.button(card, "", HudBar.GREEN, 124, 44)
-				b.AnchorPoint, b.Position, b.TextSize = Vector2.new(0.5, 1), UDim2.new(0.5, 0, 1, -8), 18
-				cards[e.id] = { button = b, price = tier.price }
+				b.AnchorPoint, b.Position, b.TextSize, b.ZIndex = Vector2.new(0.5, 1), UDim2.new(0.5, 0, 1, -8), 18, 3
+				cards[e.id] = { button = b, price = tier.price, dim = dim }
 				b.Activated:Connect(function()
 					if player:GetAttribute(worn) == e.id then
 						equip:FireServer("") -- take it off
@@ -186,10 +206,11 @@ local function catalog(kind: string, titleText: string, blurb: string, items, ar
 			elseif coins >= c.price then
 				text, color = "🪙 " .. commas(c.price), HudBar.GREEN
 			else
-				text, color, dim = "Need " .. commas(c.price), HudBar.GREY, true
+				text, color, dim = "🔒 " .. commas(c.price - coins) .. " more", HudBar.GREY, true
 			end
 			b.Text, b.BackgroundColor3 = text, color
 			b.AutoButtonColor = not dim
+			c.dim.Visible = dim
 		end
 	end
 	for _, a in { "Coins", owned, worn } do
